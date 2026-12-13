@@ -1,0 +1,13 @@
+# Secrets: never commit real credentials.
+.env
+.env.*
+!.env.example
+
+# Installed packages (recreated with `npm install`)
+node_modules/
+
+# Logs and OS clutter
+*.log
+npm-debug.log*
+.DS_Store
+coverage/

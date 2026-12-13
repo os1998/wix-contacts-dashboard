@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!--
+  index.html: the layout of the dashboard page.
+  It only describes WHAT is on the page. The look lives in styles.css and
+  the behavior (loading data, buttons, dialogs) lives in app.js.
+  data-testid attributes are stable hooks for future automated UI tests.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wix Contacts Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Contacts</h1>
+        <p class="subtitle">Live data from your Wix site</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="refresh-btn" class="btn btn-secondary" type="button" data-testid="refresh-button">Refresh</button>
+        <button id="add-btn" class="btn btn-primary" type="button" data-testid="add-contact-button">+ Add contact</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Success / error messages after an action -->
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden data-testid="notice">
+        <span id="notice-text"></span>
+        <button id="notice-close" class="notice-close" type="button" aria-label="Dismiss message">&times;</button>
+      </div>
+
+      <section class="card" aria-labelledby="list-heading">
+        <h2 id="list-heading" class="visually-hidden">Contact list</h2>
+
+        <!-- Loading state -->
+        <div id="list-loading" class="state" hidden data-testid="list-loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Loading contacts…</span>
+        </div>
+
+        <!-- Error state -->
+        <div id="list-error" class="state state-error" role="alert" hidden data-testid="list-error">
+          <p id="list-error-text"></p>
+          <div class="state-actions">
+            <button id="retry-btn" class="btn btn-secondary" type="button">Try again</button>
+            <button id="first-page-btn" class="btn btn-secondary" type="button" hidden>Go to first page</button>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div id="list-empty" class="state" hidden data-testid="list-empty">
+          <p>No contacts yet.</p>
+          <button id="empty-add-btn" class="btn btn-primary" type="button">Add your first contact</button>
+        </div>
+
+        <!-- The contacts table -->
+        <table id="contacts-table" class="contacts-table" hidden data-testid="contacts-table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Company</th>
+              <th scope="col">Added</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="contacts-body"></tbody>
+        </table>
+
+        <!-- Paging -->
+        <nav id="pager" class="pager" aria-label="Contact pages" hidden>
+          <button id="prev-btn" class="btn btn-secondary" type="button" data-testid="prev-page">&larr; Previous</button>
+          <span id="page-info" data-testid="page-info"></span>
+          <button id="next-btn" class="btn btn-secondary" type="button" data-testid="next-page">Next &rarr;</button>
+        </nav>
+      </section>
+    </main>
+
+    <!-- Add / Edit contact dialog -->
+    <dialog id="contact-dialog" class="dialog" aria-labelledby="contact-dialog-title" data-testid="contact-dialog">
+      <form id="contact-form" novalidate>
+        <h2 id="contact-dialog-title">Add contact</h2>
+        <p class="hint">Fill in at least a first name, last name, email or phone.</p>
+
+        <div id="form-error" class="form-error" role="alert" hidden data-testid="form-error"></div>
+        <button id="reload-latest-btn" class="btn btn-secondary btn-small" type="button" hidden>Load latest version</button>
+
+        <fieldset id="form-fields" class="field-grid">
+          <legend class="visually-hidden">Contact details</legend>
+          <div class="field">
+            <label for="firstName">First name</label>
+            <input id="firstName" name="firstName" type="text" autocomplete="off" aria-describedby="firstName-error" />
+            <p id="firstName-error" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="lastName">Last name</label>
+            <input id="lastName" name="lastName" type="text" autocomplete="off" aria-describedby="lastName-error" />
+            <p id="lastName-error" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="off" aria-describedby="email-error" />
+            <p id="email-error" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="off" placeholder="+972 50 123 4567" aria-describedby="phone-error" />
+            <p id="phone-error" class="field-error"></p>
+          </div>
+          <div class="field field-wide">
+            <label for="company">Company</label>
+            <input id="company" name="company" type="text" autocomplete="off" aria-describedby="company-error" />
+            <p id="company-error" class="field-error"></p>
+          </div>
+        </fieldset>
+
+        <div class="dialog-actions">
+          <button id="cancel-btn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="save-btn" class="btn btn-primary" type="submit" data-testid="save-button">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Delete confirmation dialog -->
+    <dialog id="delete-dialog" class="dialog dialog-small" aria-labelledby="delete-dialog-title" data-testid="delete-dialog">
+      <h2 id="delete-dialog-title">Delete contact?</h2>
+      <p>Are you sure you want to delete <strong id="delete-name"></strong>?</p>
+      <p class="hint">Wix moves deleted contacts to its trash bin, where they can be restored for 90 days.</p>
+      <p id="delete-member-note" class="hint hint-warning" hidden>
+        This contact is a site member. Wix doesn't allow deleting members from here.
+      </p>
+      <div id="delete-error" class="form-error" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button id="delete-cancel-btn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="delete-confirm-btn" class="btn btn-danger" type="button" data-testid="confirm-delete-button">Delete</button>
+      </div>
+    </dialog>
+
+    <!-- Shared validation rules (same file the server uses), then the page logic -->
+    <script src="/validation.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

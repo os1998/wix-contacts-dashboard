@@ -1,0 +1,19 @@
+{
+  "name": "wix-contacts-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local dashboard to view, create, edit and delete Wix site contacts through the Wix Contacts REST API (v5), using API key authentication.",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/unit/*.test.js",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0"
+  }
+}
